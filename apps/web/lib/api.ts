@@ -78,6 +78,14 @@ authClient.interceptors.request.use(config => {
 });
 
 export const authApi = {
+  oauthToken: (code: string, codeVerifier: string) =>
+    authClient.post('/auth/oauth/token', {
+      code,
+      clientId: 'tce-dashboard',
+      redirectUri: 'https://tce.mrcute.space/auth/callback',
+      codeVerifier,
+    }),
+
   status: () => authClient.get('/auth/status'),
   login: async (email: string, password: string) => {
     const response = await authClient.post('/auth/login', { email, password });
