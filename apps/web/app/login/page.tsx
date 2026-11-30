@@ -8,19 +8,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
 export default function LoginPage() {
-  // Send users to the centralized MrCute ID portal. Keep this destination fixed
-  // to avoid an open-redirect parameter being introduced at the login boundary.
-  const centralLoginUrl = 'https://auth.mrcute.space/';
-
   const router = useRouter();
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('central') === '1') return;
-    const destination = new URL(centralLoginUrl);
-    destination.searchParams.set('client', 'tce-dashboard');
-    destination.searchParams.set('return_to', 'https://tce.mrcute.space/login?central=1');
-    window.location.replace(destination.toString());
-  }, []);
 
   const login = useAuthStore(s => s.login);
   const loginWithPasskey = useAuthStore(s => s.loginWithPasskey);
