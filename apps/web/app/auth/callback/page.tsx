@@ -32,7 +32,13 @@ export default function AuthCallbackPage() {
         sessionStorage.removeItem(VERIFIER_KEY);
         window.history.replaceState(null, '', window.location.pathname);
 
-        if (!code || !returnedState || !expectedState || returnedState !== expectedState || !verifier) {
+        if (
+          !code ||
+          !returnedState ||
+          !expectedState ||
+          returnedState !== expectedState ||
+          !verifier
+        ) {
           throw new Error('The sign-in response could not be verified. Please sign in again.');
         }
 
@@ -56,14 +62,22 @@ export default function AuthCallbackPage() {
     <main className="auth-shell">
       <div className="auth-glow" aria-hidden="true" />
       <section className="auth-card" aria-live="polite">
-        <h1 className="text-xl font-semibold">{error ? 'Sign-in could not be completed' : 'Completing secure sign-in'}</h1>
+        <h1 className="text-xl font-semibold">
+          {error ? 'Sign-in could not be completed' : 'Completing secure sign-in'}
+        </h1>
         {error ? (
           <>
-            <p className="auth-error mt-4" role="alert">{error}</p>
-            <Link className="mt-5 inline-block underline" href="/login">Return to sign in</Link>
+            <p className="auth-error mt-4" role="alert">
+              {error}
+            </p>
+            <Link className="mt-5 inline-block underline" href="/login">
+              Return to sign in
+            </Link>
           </>
         ) : (
-          <p className="mt-3 text-sm text-slate-400">Verifying your one-time authorization code with MrCute ID…</p>
+          <p className="mt-3 text-sm text-slate-400">
+            Verifying your one-time authorization code with MrCute ID…
+          </p>
         )}
       </section>
     </main>

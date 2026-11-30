@@ -24,10 +24,14 @@ export default function LoginPage() {
 
     const begin = async () => {
       try {
-        if (!window.crypto?.subtle) throw new Error('Secure sign-in requires a modern HTTPS browser.');
+        if (!window.crypto?.subtle)
+          throw new Error('Secure sign-in requires a modern HTTPS browser.');
         const verifier = base64Url(window.crypto.getRandomValues(new Uint8Array(32)));
         const state = base64Url(window.crypto.getRandomValues(new Uint8Array(32)));
-        const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+        const digest = await window.crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(verifier)
+        );
         const challenge = base64Url(new Uint8Array(digest));
 
         sessionStorage.setItem(VERIFIER_KEY, verifier);
@@ -59,7 +63,9 @@ export default function LoginPage() {
         </p>
         {error && (
           <div className="mt-5">
-            <p className="auth-error" role="alert">{error}</p>
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
             <button className="mt-4 underline" onClick={() => window.location.reload()}>
               Try again
             </button>
