@@ -46,7 +46,7 @@ async function retryAfterUnauthorized(error: AxiosError) {
   const config = error.config as
     (InternalAxiosRequestConfig & { __tceRetried?: boolean }) | undefined;
   const url = config?.url ?? '';
-  const isAuthEntryPoint = /\/auth\/(login|refresh|mfa\/login|mfa\/recovery|passkey\/login)/.test(
+  const isAuthEntryPoint = /\/auth\/(login|refresh|oauth\/token|oauth\/authorize|mfa\/login|mfa\/recovery|passkey\/login)/.test(
     url
   );
   if (error.response?.status !== 401 || !config || config.__tceRetried || isAuthEntryPoint) {
