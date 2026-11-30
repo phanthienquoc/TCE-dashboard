@@ -9,7 +9,6 @@ import { Input } from '../../components/ui/input';
 
 export default function LoginPage() {
   const router = useRouter();
-
   const login = useAuthStore(s => s.login);
   const loginWithPasskey = useAuthStore(s => s.loginWithPasskey);
   const mfa = useAuthStore(s => s.mfa);
