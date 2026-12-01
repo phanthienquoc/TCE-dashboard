@@ -9,7 +9,7 @@ trap 'rm -rf "$tmp"' EXIT
 cat > "$tmp/docker" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
-printf '%s\\n' "$*" >> "${MOCK_DOCKER_LOG:?}"
+printf '%s\n' "$*" >> "${MOCK_DOCKER_LOG:?}"
 mode="${MOCK_MODE:-valid}"
 case "$1 $2 $3" in
   "buildx imagetools inspect")
