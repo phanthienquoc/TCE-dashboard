@@ -36,7 +36,10 @@ for component in web service; do
     inspect_status=$?
   fi
 
-  if grep -Eiq '(^|[^0-9])404([^0-9]|$)|manifest unknown|name_unknown|no such manifest|manifest not found' <<< "$inspect_output"; then
+  # Buildx reports a GHCR 404 as the exact `ERROR: <image>: not found` line.
+  # Match the full image string so auth, network, and other inspection failures remain fail-closed.
+  if grep -Fqx "ERROR: $image: not found" <<< "$inspect_output" || \
+    grep -Eiq '(^|[^0-9])404([^0-9]|$)|manifest unknown|name_unknown|no such manifest|manifest not found' <<< "$inspect_output"; then
     echo "Verified immutable tag is absent: $image"
     continue
   fi
