@@ -319,7 +319,9 @@ export class ProfitExitCronService implements OnModuleInit, OnModuleDestroy {
   ) {
     const { error } = await this.supabase.db.from('tce_monitor_runs').insert({
       account_id: accountId,
-      run_type: 'AUTO_SELL',
+      // The database constraint accepts POSITION_MONITOR, POOL_SCAN, and FULL_SCAN.
+      // Keep the profit-exit subtype in metadata.source rather than using an invalid run_type.
+      run_type: 'POSITION_MONITOR',
       started_at: startedAt,
       finished_at: new Date().toISOString(),
       market_session: true,
