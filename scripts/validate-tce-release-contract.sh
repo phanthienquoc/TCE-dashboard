@@ -112,8 +112,7 @@ required=(
   'SHA="$GITHUB_SHA"'
   '[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]'
   'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1'
-  'docker buildx imagetools inspect "$image"'
-  'echo "${component}_digest=$digest"'
+  'run: bash scripts/verify-tce-ghcr-image-platform.sh "phanthienquoc/tce-dashboard" "$TAG"'
   'WEB_DIGEST: ${{ steps.image-digests.outputs.web_digest }}'
   'SERVICE_DIGEST: ${{ steps.image-digests.outputs.service_digest }}'
   '[[ "$WEB_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]'
@@ -145,6 +144,14 @@ grep -Fq 'uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef83
 grep -Fq 'uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0' "$workflow"
 grep -Fq 'uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1' "$workflow"
 if grep -Eq '^  (push|pull_request|schedule):' "$workflow"; then echo "::error::TCE production publisher must remain manual-only." >&2; exit 1; fi
+
+[[ -f scripts/verify-tce-ghcr-image-platform.sh ]]
+[[ -f scripts/tests/verify-tce-ghcr-image-platform.test.sh ]]
+bash scripts/tests/verify-tce-ghcr-image-platform.test.sh
+grep -Fq 'docker buildx imagetools inspect "$image"' scripts/verify-tce-ghcr-image-platform.sh
+grep -Fq 'docker pull --platform linux/arm64 "$image"' scripts/verify-tce-ghcr-image-platform.sh
+grep -Fq "docker image inspect --format '{{.Os}}/{{.Architecture}}' \"\$image\"" scripts/verify-tce-ghcr-image-platform.sh
+grep -Fq 'image_repository@$digest' scripts/verify-tce-ghcr-image-platform.sh
 
 [[ -f scripts/verify-tce-ghcr-tags-absent.sh ]]
 [[ -f scripts/tests/verify-tce-ghcr-tags-absent.test.sh ]]
