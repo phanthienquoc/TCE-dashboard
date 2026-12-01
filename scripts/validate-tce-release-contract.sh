@@ -93,7 +93,9 @@ fi
 required=(
   'group: tce-production-release-${{ github.sha }}'
   'cancel-in-progress: false'
-  'Refuse to overwrite existing immutable GHCR release tags'
+  'Resolve immutable GHCR release tag state'
+  'id: registry-tags'
+  "if: steps.registry-tags.outputs.publish_images == 'true'"
   'run: bash scripts/verify-tce-ghcr-tags-absent.sh "$REPOSITORY" "$RELEASE_TAG" "$SOURCE_SHA"'
   "workflow_dispatch:"
   'if [[ "$GITHUB_REF" != "refs/heads/master" ]]'
