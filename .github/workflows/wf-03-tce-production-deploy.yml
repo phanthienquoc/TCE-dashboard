@@ -271,7 +271,8 @@ jobs:
       - name: Set up Buildx for registry digest inspection
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Refuse to overwrite existing immutable GHCR release tags
+      - name: Resolve immutable GHCR release tag state
+        id: registry-tags
         env:
           REPOSITORY: phanthienquoc/tce-dashboard
           RELEASE_TAG: ${{ needs.detect.outputs.image_tag }}
@@ -279,6 +280,7 @@ jobs:
         run: bash scripts/verify-tce-ghcr-tags-absent.sh "$REPOSITORY" "$RELEASE_TAG" "$SOURCE_SHA"
 
       - name: Publish exact release images
+        if: steps.registry-tags.outputs.publish_images == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -292,39 +294,11 @@ jobs:
           docker push "$WEB_IMAGE"
           docker push "$SERVICE_IMAGE"
 
-      - name: Verify immutable registry digests and ARM64 manifests
+      - name: Verify immutable registry digests and ARM64 images
         id: image-digests
-        shell: bash
         env:
           TAG: ${{ needs.detect.outputs.image_tag }}
-        run: |
-          set -euo pipefail
-          [[ "$TAG" =~ ^prod-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{40}$ ]] || {
-            echo "::error::Expected a full-source-SHA TCE release tag before registry verification." >&2
-            exit 1
-          }
-
-          for component in web service; do
-            image="ghcr.io/phanthienquoc/tce-dashboard/$component:$TAG"
-            inspect="$(docker buildx imagetools inspect "$image")"
-            if ! grep -Eq 'Platform: linux/arm64|linux/arm64' <<< "$inspect"; then
-              echo "::error::Published TCE image $image has no linux/arm64 manifest." >&2
-              printf '%s\\n' "$inspect" >&2
-              exit 1
-            fi
-
-            digest="$(awk '/^Digest:/ {print $2; exit}' <<< "$inspect")"
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || {
-              echo "::error::Unable to resolve immutable registry digest for $image." >&2
-              printf '%s\\n' "$inspect" >&2
-              exit 1
-            }
-            echo "${component}_digest=$digest" >> "$GITHUB_OUTPUT"
-            echo "Verified TCE $component: $digest (linux/arm64)"
-          done
-
-          grep -Eq '^web_digest=sha256:[0-9a-f]{64}$' "$GITHUB_OUTPUT"
-          grep -Eq '^service_digest=sha256:[0-9a-f]{64}$' "$GITHUB_OUTPUT"
+        run: bash scripts/verify-tce-ghcr-image-platform.sh "phanthienquoc/tce-dashboard" "$TAG"
 
       - name: Validate TCE release handoff contract
         run: bash scripts/validate-tce-release-contract.sh
