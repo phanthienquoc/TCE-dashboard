@@ -8,7 +8,7 @@ release_tag="${2:-}"
   echo "Usage: $0 owner/repository <prod-vX.Y.Z-full-source-sha>" >&2
   exit 2
 }
-[[ "$release_tag" =~ ^prod-v[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]{40}$ ]] || {
+[[ "$release_tag" =~ ^prod-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{40}$ ]] || {
   echo "Expected an immutable release tag containing a full source SHA; refusing registry verification." >&2
   exit 2
 }
@@ -27,14 +27,14 @@ for component in web service; do
 
   if ! inspect_output="$(docker buildx imagetools inspect "$image" 2>&1)"; then
     echo "::error::Unable to inspect published GHCR image: $image" >&2
-    printf '%s\\n' "$inspect_output" >&2
+    printf '%s\n' "$inspect_output" >&2
     exit 1
   fi
 
   digest="$(awk '$1 == "Digest:" {print $2; exit}' <<< "$inspect_output")"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || {
     echo "::error::Unable to resolve immutable registry digest for $image." >&2
-    printf '%s\\n' "$inspect_output" >&2
+    printf '%s\n' "$inspect_output" >&2
     exit 1
   }
 
@@ -43,7 +43,7 @@ for component in web service; do
   # for both single manifests and multi-platform indexes.
   if ! pull_output="$(docker pull --platform linux/arm64 "$image" 2>&1)"; then
     echo "::error::Unable to pull $image for linux/arm64." >&2
-    printf '%s\\n' "$pull_output" >&2
+    printf '%s\n' "$pull_output" >&2
     exit 1
   fi
 
@@ -56,7 +56,7 @@ for component in web service; do
   repo_digests="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image")"
   if ! grep -Fqx "$image_repository@$digest" <<< "$repo_digests"; then
     echo "::error::Pulled image digest does not match the immutable registry digest for $image." >&2
-    printf '%s\\n' "$repo_digests" >&2
+    printf '%s\n' "$repo_digests" >&2
     exit 1
   fi
 
