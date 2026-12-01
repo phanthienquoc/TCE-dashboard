@@ -449,6 +449,9 @@ jobs:
 
       - name: Write release summary
         shell: bash
+        env:
+          WEB_DIGEST: ${{ steps.image-digests.outputs.web_digest }}
+          SERVICE_DIGEST: ${{ steps.image-digests.outputs.service_digest }}
         run: |
           set -euo pipefail
           {
