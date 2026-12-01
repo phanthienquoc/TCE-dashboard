@@ -180,6 +180,22 @@ for pattern in "${required[@]}"; do
   }
 done
 
+# The summary runs after dispatch in a separate shell. Re-export the digest
+# outputs explicitly so a successful GitOps dispatch cannot be followed by a
+# false publisher failure under set -u.
+summary_step="$(sed -n '/^      - name: Write release summary$/,$p' "$workflow")"
+summary_required=(
+  '        env:'
+  '          WEB_DIGEST: ${{ steps.image-digests.outputs.web_digest }}'
+  '          SERVICE_DIGEST: ${{ steps.image-digests.outputs.service_digest }}'
+)
+for pattern in "${summary_required[@]}"; do
+  grep -Fq -- "$pattern" <<< "$summary_step" || {
+    echo "::error::TCE release summary is missing required environment mapping: $pattern" >&2
+    exit 1
+  }
+done
+
 top_level_permissions="$(sed -n '/^permissions:/,/^[^ ]/p' "$workflow")"
 grep -Fq '  contents: read' <<< "$top_level_permissions"
 ! grep -Fq '  packages: write' <<< "$top_level_permissions"
