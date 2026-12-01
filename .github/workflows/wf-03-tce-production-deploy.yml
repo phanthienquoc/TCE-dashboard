@@ -271,7 +271,8 @@ jobs:
       - name: Set up Buildx for registry digest inspection
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Refuse to overwrite existing immutable GHCR release tags
+      - name: Resolve immutable GHCR release tag state
+        id: registry-tags
         env:
           REPOSITORY: phanthienquoc/tce-dashboard
           RELEASE_TAG: ${{ needs.detect.outputs.image_tag }}
@@ -279,6 +280,7 @@ jobs:
         run: bash scripts/verify-tce-ghcr-tags-absent.sh "$REPOSITORY" "$RELEASE_TAG" "$SOURCE_SHA"
 
       - name: Publish exact release images
+        if: steps.registry-tags.outputs.publish_images == 'true'
         shell: bash
         run: |
           set -euo pipefail
