@@ -13,7 +13,7 @@ source_sha="${3:-}"
   echo "Expected a full 40-character lowercase source SHA; refusing publication." >&2
   exit 2
 }
-[[ "$release_tag" =~ ^prod-v[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]{40}$ ]] || {
+[[ "$release_tag" =~ ^prod-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{40}$ ]] || {
   echo "Expected a stable semver release tag containing a full source SHA; refusing publication." >&2
   exit 2
 }
@@ -52,7 +52,7 @@ for component in web service; do
       absent=$((absent + 1))
     else
       echo "::error::Unable to verify immutable tag state (docker exit $inspect_status); refusing publication: $image" >&2
-      printf '%s\\n' "$inspect_output" >&2
+      printf '%s\n' "$inspect_output" >&2
       exit 1
     fi
   fi
@@ -69,4 +69,4 @@ else
   exit 1
 fi
 
-printf 'publish_images=%s\\n' "$publish_images" >> "$GITHUB_OUTPUT"
+printf 'publish_images=%s\n' "$publish_images" >> "$GITHUB_OUTPUT"
