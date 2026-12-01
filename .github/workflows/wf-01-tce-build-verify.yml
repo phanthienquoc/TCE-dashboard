@@ -14,7 +14,7 @@ on:
       - 'apps/service/**'
       - 'infra/k3s/**'
       - '.github/workflows/**'
-      - 'scripts/validate-tce-release-contract.sh'
+      - 'scripts/**'
   pull_request:
     branches: [master]
     paths:
@@ -28,7 +28,7 @@ on:
       - 'apps/service/**'
       - 'infra/k3s/**'
       - '.github/workflows/**'
-      - 'scripts/validate-tce-release-contract.sh'
+      - 'scripts/**'
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test GHCR ARM64 registry verification
+        run: bash scripts/tests/verify-tce-ghcr-image-platform.test.sh
 
       - name: Validate TCE production release contract
         run: bash scripts/validate-tce-release-contract.sh
