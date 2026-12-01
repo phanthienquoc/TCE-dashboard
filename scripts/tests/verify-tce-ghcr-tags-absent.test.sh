@@ -16,7 +16,7 @@ set -euo pipefail
 image="$4"
 component="${image##*/}"
 component="${component%%:*}"
-printf '%s\\n' "$component" >> "${MOCK_DOCKER_LOG:?}"
+printf '%s\n' "$component" >> "${MOCK_DOCKER_LOG:?}"
 mode="${MOCK_MODE:-absent}"
 
 case "$mode:$component" in
@@ -28,7 +28,7 @@ case "$mode:$component" in
     fi
     exit 1
     ;;
-  existing:* )
+  existing:*)
     echo "Name: $image"
     exit 0
     ;;
