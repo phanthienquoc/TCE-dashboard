@@ -42,15 +42,25 @@ export default function AuthCallbackPage() {
           );
         }
 
-        if (!code || !returnedState || !expectedState || returnedState !== expectedState || !verifier) {
+        if (
+          !code ||
+          !returnedState ||
+          !expectedState ||
+          returnedState !== expectedState ||
+          !verifier
+        ) {
           console.error('[TCE_OAUTH_CALLBACK_INVALID]', {
             hasCode: Boolean(code),
             hasReturnedState: Boolean(returnedState),
             hasExpectedState: Boolean(expectedState),
-            stateMatches: Boolean(returnedState && expectedState && returnedState === expectedState),
+            stateMatches: Boolean(
+              returnedState && expectedState && returnedState === expectedState
+            ),
             hasVerifier: Boolean(verifier),
           });
-          throw new Error('The sign-in response could not be verified. Please start sign-in again.');
+          throw new Error(
+            'The sign-in response could not be verified. Please start sign-in again.'
+          );
         }
 
         const response = await authApi.oauthToken(code, verifier);
@@ -63,9 +73,7 @@ export default function AuthCallbackPage() {
         router.replace('/');
       } catch (cause: any) {
         const message =
-          cause?.response?.data?.message ??
-          cause?.message ??
-          'Unable to complete sign-in.';
+          cause?.response?.data?.message ?? cause?.message ?? 'Unable to complete sign-in.';
         console.error('[TCE_OAUTH_CALLBACK_FAILED]', {
           status: cause?.response?.status ?? null,
           message,
