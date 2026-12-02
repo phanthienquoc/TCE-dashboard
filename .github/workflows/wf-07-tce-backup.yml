@@ -10,18 +10,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Configure SSH
+      - name: Configure SSH with verified host key
         env:
           KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/tce_vps_key
           chmod 600 ~/.ssh/tce_vps_key
+          if [[ -z "${KNOWN_HOSTS//[[:space:]]/}" ]]; then
+            echo "::error::VPS_SSH_KNOWN_HOSTS is required; refusing an unverified SSH connection."
+            exit 1
+          fi
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          if ! ssh-keygen -F 132.226.175.206 -f ~/.ssh/known_hosts >/dev/null; then
+            echo "::error::VPS_SSH_KNOWN_HOSTS does not contain the configured backup host."
+            exit 1
+          fi
       - name: Create TCE backup without touching existing stack
         run: |
           set -euo pipefail
-          ssh -i ~/.ssh/tce_vps_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no ubuntu@132.226.175.206 'bash -s' <<'REMOTE'
+          ssh -i ~/.ssh/tce_vps_key \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=10 \
+            ubuntu@132.226.175.206 'bash -s' <<'REMOTE'
           set -euo pipefail
           BACKUP_DIR=/home/ubuntu/tce/backups
           mkdir -p "$BACKUP_DIR"
@@ -33,4 +51,4 @@ jobs:
           REMOTE
       - name: Cleanup
         if: always()
-        run: rm -f ~/.ssh/tce_vps_key
+        run: rm -f ~/.ssh/tce_vps_key ~/.ssh/known_hosts
