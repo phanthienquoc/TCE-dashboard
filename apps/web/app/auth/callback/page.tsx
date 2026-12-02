@@ -22,15 +22,25 @@ export default function AuthCallbackPage() {
     const finish = async () => {
       try {
         const params = new URLSearchParams(window.location.search);
+        const oauthError = params.get('error');
+        const oauthErrorDescription = params.get('error_description');
         const code = params.get('code') ?? '';
         const returnedState = params.get('state') ?? '';
         const expectedState = sessionStorage.getItem(STATE_KEY) ?? '';
         const verifier = sessionStorage.getItem(VERIFIER_KEY) ?? '';
 
-        // Remove secrets from session storage and browser history before the exchange.
+        // Remove one-time OAuth material from storage and browser history immediately.
         sessionStorage.removeItem(STATE_KEY);
         sessionStorage.removeItem(VERIFIER_KEY);
         window.history.replaceState(null, '', window.location.pathname);
+
+        if (oauthError) {
+          throw new Error(
+            oauthErrorDescription
+              ? `Identity sign-in failed: ${oauthErrorDescription}`
+              : `Identity sign-in failed (${oauthError}). Please try again.`
+          );
+        }
 
         if (
           !code ||
@@ -39,7 +49,18 @@ export default function AuthCallbackPage() {
           returnedState !== expectedState ||
           !verifier
         ) {
-          throw new Error('The sign-in response could not be verified. Please sign in again.');
+          console.error('[TCE_OAUTH_CALLBACK_INVALID]', {
+            hasCode: Boolean(code),
+            hasReturnedState: Boolean(returnedState),
+            hasExpectedState: Boolean(expectedState),
+            stateMatches: Boolean(
+              returnedState && expectedState && returnedState === expectedState
+            ),
+            hasVerifier: Boolean(verifier),
+          });
+          throw new Error(
+            'The sign-in response could not be verified. Please start sign-in again.'
+          );
         }
 
         const response = await authApi.oauthToken(code, verifier);
@@ -51,7 +72,13 @@ export default function AuthCallbackPage() {
         await completeAuthSession(accessToken);
         router.replace('/');
       } catch (cause: any) {
-        setError(cause?.response?.data?.message ?? cause?.message ?? 'Unable to complete sign-in.');
+        const message =
+          cause?.response?.data?.message ?? cause?.message ?? 'Unable to complete sign-in.';
+        console.error('[TCE_OAUTH_CALLBACK_FAILED]', {
+          status: cause?.response?.status ?? null,
+          message,
+        });
+        setError(message);
       }
     };
 
