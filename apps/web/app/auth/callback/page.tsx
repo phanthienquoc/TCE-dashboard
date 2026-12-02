@@ -94,12 +94,8 @@ export default function AuthCallbackPage() {
         </h1>
         {error ? (
           <>
-            <p className="auth-error mt-4" role="alert">
-              {error}
-            </p>
-            <Link className="mt-5 inline-block underline" href="/login">
-              Return to sign in
-            </Link>
+            <p className="auth-error mt-4" role="alert">{error}</p>
+            <Link className="mt-5 inline-block underline" href="/login">Return to sign in</Link>
           </>
         ) : (
           <p className="mt-3 text-sm text-slate-400">
